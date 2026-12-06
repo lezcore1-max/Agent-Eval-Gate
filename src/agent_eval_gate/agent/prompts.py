@@ -1,6 +1,6 @@
 """Versioned system prompts and SHA-256 helpers for controlled regression testing."""
 
-from agent_eval_gate.llm.base import sha256_text
+import hashlib
 
 _JSON_FORMAT_RULE = (
     'Output strictly valid JSON with keys: {"resolution": '
@@ -75,4 +75,4 @@ def get_prompt_text(prompt_version: str) -> str:
 
 def get_prompt_sha256(prompt_version: str) -> str:
     """Return stable SHA-256 digest of the system prompt text."""
-    return sha256_text(get_prompt_text(prompt_version))
+    return hashlib.sha256(get_prompt_text(prompt_version).encode("utf-8")).hexdigest()

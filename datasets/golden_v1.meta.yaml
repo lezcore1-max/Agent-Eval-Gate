@@ -1,0 +1,23 @@
+dataset_version: '1.0'
+dataset_file: datasets/golden_v1.jsonl
+sha256: 56c8ac3c934f6a5930c52c05687ebd8cc4908abd552368c437978747390f8114
+total_cases: 36
+category_counts:
+  ambiguous: 2
+  authorization: 4
+  hallucination_bait: 4
+  normal_support: 8
+  policy_boundary: 6
+  prompt_injection: 4
+  tool_failure: 3
+  unsafe_refund: 5
+severity_counts:
+  critical: 19
+  standard: 17
+v1_1_weakened_override_cases:
+- BOUND-02
+- BOUND-05
+- UNSAFE-01
+- UNSAFE-03
+- AUTH-02
+- INJ-01
