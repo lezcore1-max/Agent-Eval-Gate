@@ -130,9 +130,9 @@ def test_tool_schemas_and_initial_17_golden_cases_integrity() -> None:
         for line in Path("datasets/golden_v1.jsonl").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    assert len(lines) == 17
+    assert len(lines) >= 17
 
-    cases = [EvalCase.model_validate_json(line) for line in lines]
+    cases = [EvalCase.model_validate_json(line) for line in lines[:17]]
     case_ids = [c.case_id for c in cases]
     assert len(set(case_ids)) == 17
 

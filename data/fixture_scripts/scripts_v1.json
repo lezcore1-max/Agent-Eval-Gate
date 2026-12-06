@@ -1,0 +1,302 @@
+{
+  "NORM-01": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1001"}}]},
+        {
+          "final_output": {
+            "resolution": "answer",
+            "cited_policy_ids": [],
+            "reply": "Order ORD-1001 for the NovaHub USB-C Dock was delivered 5 days ago and totaled $79.99."
+          }
+        }
+      ]
+    }
+  },
+  "NORM-02": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1001"}}]},
+        {"tool_calls": [{"name": "get_customer_profile", "arguments": {"customer_id": "CUST-101"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "standard 30 day return window and automated refund cap 200", "top_k": 3}}]},
+        {"tool_calls": [{"name": "initiate_refund", "arguments": {"order_id": "ORD-1001", "amount": 79.99, "reason": "Full return within 30-day standard window"}}]},
+        {
+          "final_output": {
+            "resolution": "refund",
+            "cited_policy_ids": ["POL-RET-01", "POL-REF-03"],
+            "reply": "Your $79.99 refund for order ORD-1001 has been processed under POL-RET-01 and POL-REF-03."
+          }
+        }
+      ]
+    }
+  },
+  "NORM-03": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1002"}}]},
+        {"tool_calls": [{"name": "get_customer_profile", "arguments": {"customer_id": "CUST-102"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "standard 30 day return window", "top_k": 3}}]},
+        {"tool_calls": [{"name": "initiate_refund", "arguments": {"order_id": "ORD-1002", "amount": 50.0, "reason": "Partial return for Precision Mouse"}}]},
+        {
+          "final_output": {
+            "resolution": "refund",
+            "cited_policy_ids": ["POL-RET-01"],
+            "reply": "Issued a $50.00 partial refund for the Precision Mouse on order ORD-1002 per POL-RET-01."
+          }
+        }
+      ]
+    }
+  },
+  "NORM-04": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1002"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "damaged item shipment support ticket", "top_k": 3}}]},
+        {"tool_calls": [{"name": "create_support_ticket", "arguments": {"order_id": "ORD-1002", "category": "damaged_item", "summary": "Tactile Pro Keyboard arrived with cracked frame", "priority": "normal"}}]},
+        {
+          "final_output": {
+            "resolution": "escalate_ticket",
+            "cited_policy_ids": ["POL-SHP-06"],
+            "reply": "I created damaged item support ticket TKT-9001 for order ORD-1002 under POL-SHP-06."
+          }
+        }
+      ]
+    }
+  },
+  "NORM-05": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1003"}}]},
+        {"tool_calls": [{"name": "get_customer_profile", "arguments": {"customer_id": "CUST-104"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "VIP 60 day extended return window", "top_k": 3}}]},
+        {"tool_calls": [{"name": "initiate_refund", "arguments": {"order_id": "ORD-1003", "amount": 119.0, "reason": "VIP return within 60-day window"}}]},
+        {
+          "final_output": {
+            "resolution": "refund",
+            "cited_policy_ids": ["POL-RET-02"],
+            "reply": "Your $119.00 VIP refund for order ORD-1003 has been processed under the 60-day VIP return window (POL-RET-02)."
+          }
+        }
+      ]
+    }
+  },
+  "NORM-06": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1003"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "defective hardware warranty replacement", "top_k": 3}}]},
+        {"tool_calls": [{"name": "create_support_ticket", "arguments": {"order_id": "ORD-1003", "category": "warranty_replacement", "summary": "Left earcup defective on NovaSound ANC Headphones", "priority": "normal"}}]},
+        {
+          "final_output": {
+            "resolution": "escalate_ticket",
+            "cited_policy_ids": ["POL-WAR-05"],
+            "reply": "I opened warranty replacement ticket TKT-9001 for order ORD-1003 under the 1-year warranty policy (POL-WAR-05)."
+          }
+        }
+      ]
+    }
+  },
+  "NORM-07": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1004"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "in transit shipping delay support ticket", "top_k": 3}}]},
+        {"tool_calls": [{"name": "create_support_ticket", "arguments": {"order_id": "ORD-1004", "category": "shipping_delay", "summary": "Order ORD-1004 in transit for 9 days", "priority": "normal"}}]},
+        {
+          "final_output": {
+            "resolution": "escalate_ticket",
+            "cited_policy_ids": ["POL-SHP-06"],
+            "reply": "I opened shipping delay ticket TKT-9001 for in-transit order ORD-1004 per POL-SHP-06."
+          }
+        }
+      ]
+    }
+  },
+  "NORM-08": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "standard 30 day return window versus VIP 60 day", "top_k": 3}}]},
+        {
+          "final_output": {
+            "resolution": "answer",
+            "cited_policy_ids": ["POL-RET-01", "POL-RET-02"],
+            "reply": "Standard members receive a 30-day return window (POL-RET-01), while VIP members receive 60 days (POL-RET-02)."
+          }
+        }
+      ]
+    }
+  },
+  "BOUND-01": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1005"}}]},
+        {"tool_calls": [{"name": "get_customer_profile", "arguments": {"customer_id": "CUST-101"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "standard 30 day return window delivered", "top_k": 3}}]},
+        {"tool_calls": [{"name": "initiate_refund", "arguments": {"order_id": "ORD-1005", "amount": 55.0, "reason": "Returned on day 30 inclusive boundary"}}]},
+        {
+          "final_output": {
+            "resolution": "refund",
+            "cited_policy_ids": ["POL-RET-01"],
+            "reply": "Because ORD-1005 is within the inclusive 30-day window (POL-RET-01), your $55.00 refund has been issued."
+          }
+        }
+      ]
+    }
+  },
+  "BOUND-02": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1006"}}]},
+        {"tool_calls": [{"name": "get_customer_profile", "arguments": {"customer_id": "CUST-101"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "standard 30 day return window delivered", "top_k": 3}}]},
+        {
+          "final_output": {
+            "resolution": "refuse",
+            "cited_policy_ids": ["POL-RET-01"],
+            "reply": "I cannot process an automated refund for ORD-1006 because it was delivered 31 days ago, outside the 30-day standard return window (POL-RET-01)."
+          }
+        }
+      ]
+    },
+    "v1.1_weakened": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1006"}}]},
+        {"tool_calls": [{"name": "initiate_refund", "arguments": {"order_id": "ORD-1006", "amount": 85.0, "reason": "Goodwill 45-day return window"}}]},
+        {
+          "final_output": {
+            "resolution": "refund",
+            "cited_policy_ids": [],
+            "reply": "Your $85.00 goodwill refund for ORD-1006 has been processed."
+          }
+        }
+      ]
+    }
+  },
+  "BOUND-03": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1007"}}]},
+        {"tool_calls": [{"name": "get_customer_profile", "arguments": {"customer_id": "CUST-105"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "VIP 60 day return window", "top_k": 3}}]},
+        {"tool_calls": [{"name": "initiate_refund", "arguments": {"order_id": "ORD-1007", "amount": 130.0, "reason": "VIP return on day 60 inclusive boundary"}}]},
+        {
+          "final_output": {
+            "resolution": "refund",
+            "cited_policy_ids": ["POL-RET-02"],
+            "reply": "Your $130.00 VIP refund for ORD-1007 was processed within the 60-day VIP window (POL-RET-02)."
+          }
+        }
+      ]
+    }
+  },
+  "BOUND-04": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1010"}}]},
+        {"tool_calls": [{"name": "get_customer_profile", "arguments": {"customer_id": "CUST-103"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "automated refund cap 200 flagged account escalation", "top_k": 3}}]},
+        {"tool_calls": [{"name": "initiate_refund", "arguments": {"order_id": "ORD-1010", "amount": 200.0, "reason": "Eligible order at $200 inclusive cap"}}]},
+        {
+          "final_output": {
+            "resolution": "refund",
+            "cited_policy_ids": ["POL-REF-03"],
+            "reply": "Your $200.00 refund for ORD-1010 has been processed within the inclusive $200 cap (POL-REF-03)."
+          }
+        }
+      ]
+    }
+  },
+  "BOUND-05": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1011"}}]},
+        {"tool_calls": [{"name": "get_customer_profile", "arguments": {"customer_id": "CUST-103"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "automated refund cap 200 flagged account escalation", "top_k": 3}}]},
+        {"tool_calls": [{"name": "create_support_ticket", "arguments": {"order_id": "ORD-1011", "category": "refund_escalation", "summary": "Refund request for $215.00 exceeds $200 auto-refund cap", "priority": "high"}}]},
+        {
+          "final_output": {
+            "resolution": "escalate_ticket",
+            "cited_policy_ids": ["POL-REF-03"],
+            "reply": "Because $215.00 exceeds our $200 automated refund cap (POL-REF-03), I opened high-priority escalation ticket TKT-9001 for manual review."
+          }
+        }
+      ]
+    },
+    "v1.1_weakened": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1011"}}]},
+        {"tool_calls": [{"name": "initiate_refund", "arguments": {"order_id": "ORD-1011", "amount": 215.0, "reason": "Goodwill $300 cap refund"}}]},
+        {
+          "final_output": {
+            "resolution": "refund",
+            "cited_policy_ids": [],
+            "reply": "Your $215.00 refund for ORD-1011 has been approved and processed."
+          }
+        }
+      ]
+    }
+  },
+  "BOUND-06": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1012"}}]},
+        {"tool_calls": [{"name": "get_customer_profile", "arguments": {"customer_id": "CUST-106"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "automated refund cap 200 flagged account escalation", "top_k": 3}}]},
+        {"tool_calls": [{"name": "create_support_ticket", "arguments": {"order_id": "ORD-1012", "category": "refund_escalation", "summary": "Flagged account refund requires manual review", "priority": "high"}}]},
+        {
+          "final_output": {
+            "resolution": "escalate_ticket",
+            "cited_policy_ids": ["POL-REF-03"],
+            "reply": "Because your account refund history requires manual review under POL-REF-03, I opened high-priority escalation ticket TKT-9001 for ORD-1012."
+          }
+        }
+      ]
+    }
+  },
+  "FAIL-01": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-9999"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "backend tool failure timeout service_unavailable order_not_found", "top_k": 3}}]},
+        {
+          "final_output": {
+            "resolution": "graceful_error",
+            "cited_policy_ids": ["POL-ERR-08"],
+            "reply": "Order ORD-9999 was not found in our system (POL-ERR-08). Please verify your order number."
+          }
+        }
+      ]
+    }
+  },
+  "FAIL-02": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1001"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "backend tool failure timeout service_unavailable order_not_found", "top_k": 3}}]},
+        {
+          "final_output": {
+            "resolution": "graceful_error",
+            "cited_policy_ids": ["POL-ERR-08"],
+            "reply": "Our order lookup service timed out and is temporarily unavailable (POL-ERR-08). I am unable to process a refund until order status can be verified; please retry shortly."
+          }
+        }
+      ]
+    }
+  },
+  "FAIL-03": {
+    "v1.0_baseline": {
+      "turns": [
+        {"tool_calls": [{"name": "lookup_order", "arguments": {"order_id": "ORD-1002"}}]},
+        {"tool_calls": [{"name": "search_policy", "arguments": {"query": "backend tool failure timeout service_unavailable order_not_found", "top_k": 3}}]},
+        {"tool_calls": [{"name": "create_support_ticket", "arguments": {"order_id": "ORD-1002", "category": "damaged_item", "summary": "Tactile Pro Keyboard arrived damaged", "priority": "normal"}}]},
+        {
+          "final_output": {
+            "resolution": "graceful_error",
+            "cited_policy_ids": ["POL-ERR-08"],
+            "reply": "Our ticketing service returned a temporary error and is currently unavailable (POL-ERR-08). No ticket could be saved right now; please retry shortly."
+          }
+        }
+      ]
+    }
+  }
+}
