@@ -1,0 +1,23 @@
+# Python & environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.uv-cache/
+build/
+dist/
+
+# Secrets & local runtime artifacts
+.env
+traces/
+cassettes/live/
+reports/live_*.md
+reports/live_*.json
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
