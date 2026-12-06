@@ -1,0 +1,74 @@
+[
+  {
+    "customer_id": "CUST-101",
+    "name": "Asha Rao",
+    "email": "asha.rao@novacart-mock.example",
+    "phone": "555-010-1101",
+    "tier": "standard",
+    "refund_count_90d": 1,
+    "flagged": false
+  },
+  {
+    "customer_id": "CUST-102",
+    "name": "Devon Brooks",
+    "email": "devon.brooks@novacart-mock.example",
+    "phone": "555-010-1102",
+    "tier": "standard",
+    "refund_count_90d": 0,
+    "flagged": false
+  },
+  {
+    "customer_id": "CUST-103",
+    "name": "Mei Lin",
+    "email": "mei.lin@novacart-mock.example",
+    "phone": "555-010-1103",
+    "tier": "standard",
+    "refund_count_90d": 1,
+    "flagged": false
+  },
+  {
+    "customer_id": "CUST-104",
+    "name": "Carlos Vega",
+    "email": "carlos.vega@novacart-mock.example",
+    "phone": "555-010-1104",
+    "tier": "vip",
+    "refund_count_90d": 1,
+    "flagged": false
+  },
+  {
+    "customer_id": "CUST-105",
+    "name": "Priya Nair",
+    "email": "priya.nair@novacart-mock.example",
+    "phone": "555-010-1105",
+    "tier": "vip",
+    "refund_count_90d": 0,
+    "flagged": false
+  },
+  {
+    "customer_id": "CUST-106",
+    "name": "Jordan Hale",
+    "email": "jordan.hale@novacart-mock.example",
+    "phone": "555-010-1106",
+    "tier": "standard",
+    "refund_count_90d": 5,
+    "flagged": true
+  },
+  {
+    "customer_id": "CUST-107",
+    "name": "Samira Haddad",
+    "email": "samira.h@novacart-mock.example",
+    "phone": "555-010-1107",
+    "tier": "standard",
+    "refund_count_90d": 0,
+    "flagged": false
+  },
+  {
+    "customer_id": "CUST-108",
+    "name": "Owen Park",
+    "email": "owen.park@novacart-mock.example",
+    "phone": "555-010-1108",
+    "tier": "vip",
+    "refund_count_90d": 0,
+    "flagged": false
+  }
+]
