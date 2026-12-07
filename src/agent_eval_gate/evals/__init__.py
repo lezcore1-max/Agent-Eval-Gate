@@ -1,1 +1,1 @@
-"""Evaluation schemas, dataset loaders, and deterministic evaluators."""
+"""Evaluation schemas, deterministic and trajectory scorers, and repeated-run runner."""

@@ -34,7 +34,7 @@ class HarnessSettings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_provider_credentials(self) -> "HarnessSettings":
-        if self.agent_provider == "gemini":
+        if self.agent_provider == "gemini" and self.cassette_mode != "read_only":
             key = self.gemini_api_key.get_secret_value().strip() if self.gemini_api_key else ""
             if not key:
                 raise ValueError("GEMINI_API_KEY must be set when AGENT_PROVIDER=gemini.")
