@@ -7,10 +7,10 @@ from typing import Any
 import pytest
 import yaml
 from google.genai import errors as genai_errors
-from scripts.run_regression_demo import run_controlled_regression_demo
 from typer.testing import CliRunner
 
 from agent_eval_gate.agent.tools import TOOL_SCHEMAS
+from agent_eval_gate.ci.demo import run_controlled_regression_demo
 from agent_eval_gate.ci.gate import (
     evaluate_gate,
     format_gate_markdown,

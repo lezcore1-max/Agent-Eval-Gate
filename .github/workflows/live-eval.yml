@@ -61,7 +61,7 @@ jobs:
           if [ "${{ inputs.case_ids }}" != "all" ]; then
             CASE_FLAG="--case-ids ${{ inputs.case_ids }}"
           fi
-          uv run agent-eval-gate run \
+          uv run --no-sync agent-eval-gate run \
             --provider gemini \
             --prompt-version "${{ inputs.prompt_version }}" \
             --trials "${{ inputs.trials }}" \
@@ -74,7 +74,7 @@ jobs:
           if [ "${{ inputs.strict_live }}" = "true" ]; then
             STRICT_FLAG="--strict-live"
           fi
-          uv run agent-eval-gate gate \
+          uv run --no-sync agent-eval-gate gate \
             --summary "${{ runner.temp }}/live_summary.json" \
             --baseline baselines/baseline_v1.json \
             --quality-spec config/quality_spec.yaml \
