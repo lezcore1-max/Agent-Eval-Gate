@@ -26,7 +26,12 @@ class HarnessSettings(BaseSettings):
 
     gemini_api_key: SecretStr | None = None
     # Model alias/ID is configurable; live runs record the resolved ID returned by the SDK.
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
+
+    # Rate-limit pacing defaults calibrated conservatively below 15 RPM / 250K TPM / 500 RPD.
+    gemini_rpm_limit: int = Field(default=12, ge=0)
+    gemini_tpm_limit: int = Field(default=200000, ge=0)
+    gemini_rpd_limit: int = Field(default=450, ge=0)
 
     cassette_mode: CassetteMode = "off"
     cassette_dir: Path = Path("cassettes")

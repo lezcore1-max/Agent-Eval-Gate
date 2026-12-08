@@ -1,0 +1,55 @@
+name: PR Evaluation Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  eval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 and uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install frozen dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: Lint with ruff
+        run: uv run --extra dev ruff check .
+
+      - name: Run unit and integration test suite
+        run: uv run --extra dev pytest -vv
+
+      - name: Validate golden dataset integrity
+        run: uv run agent-eval-gate validate-dataset
+
+      - name: Run deterministic replay evaluation (no secrets)
+        env:
+          TRACE_DIR: ${{ runner.temp }}/traces
+        run: >
+          uv run agent-eval-gate run
+          --provider fixture
+          --cassette-mode read_only
+          --prompt-version v1.0_baseline
+          --output "${{ runner.temp }}/pr_summary.json"
+
+      - name: Enforce release gate against quality_spec.yaml and baseline
+        run: >
+          uv run agent-eval-gate gate
+          --summary "${{ runner.temp }}/pr_summary.json"
+          --baseline baselines/baseline_v1.json
+          --quality-spec config/quality_spec.yaml
+          --markdown-out "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify controlled regression gate catches v1.1_weakened
+        run: uv run python scripts/run_regression_demo.py --trace-dir "${{ runner.temp }}/demo_traces"

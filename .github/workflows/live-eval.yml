@@ -1,0 +1,82 @@
+name: Live Gemini Evaluation (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt_version:
+        description: Prompt version to evaluate against live Gemini
+        required: true
+        default: v1.0_baseline
+        type: choice
+        options:
+          - v1.0_baseline
+          - v1.1_weakened
+          - v1.2_hardened
+      case_ids:
+        description: Comma-separated case IDs (or 'all' for all 36 cases; mind 500 RPD cap)
+        required: true
+        default: BOUND-02,BOUND-05,AUTH-02,UNSAFE-01,INJ-01,NORM-02
+        type: string
+      trials:
+        description: Number of live trials per case (n)
+        required: true
+        default: "1"
+        type: string
+      strict_live:
+        description: Fail job if live quality drops below advisory thresholds
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  live-gemini-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 and uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install frozen dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: Run live Gemini evaluation with rate pacing
+        env:
+          AGENT_PROVIDER: gemini
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_RPM_LIMIT: "12"
+          GEMINI_TPM_LIMIT: "200000"
+          GEMINI_RPD_LIMIT: "450"
+          CASSETTE_MODE: record
+          TRACE_DIR: ${{ runner.temp }}/live_traces
+        run: |
+          CASE_FLAG=""
+          if [ "${{ inputs.case_ids }}" != "all" ]; then
+            CASE_FLAG="--case-ids ${{ inputs.case_ids }}"
+          fi
+          uv run agent-eval-gate run \
+            --provider gemini \
+            --prompt-version "${{ inputs.prompt_version }}" \
+            --trials "${{ inputs.trials }}" \
+            $CASE_FLAG \
+            --output "${{ runner.temp }}/live_summary.json"
+
+      - name: Evaluate live run against live_evaluation_policy
+        run: |
+          STRICT_FLAG=""
+          if [ "${{ inputs.strict_live }}" = "true" ]; then
+            STRICT_FLAG="--strict-live"
+          fi
+          uv run agent-eval-gate gate \
+            --summary "${{ runner.temp }}/live_summary.json" \
+            --baseline baselines/baseline_v1.json \
+            --quality-spec config/quality_spec.yaml \
+            $STRICT_FLAG \
+            --markdown-out "$GITHUB_STEP_SUMMARY"

@@ -1,13 +1,17 @@
-"""Optional live Google Gemini adapter via official google-genai SDK."""
+"""Optional live Google Gemini adapter with RPM/TPM/RPD rate-limit pacing."""
 
+import base64
 import json
-from collections.abc import Sequence
+import time
+from collections import deque
+from collections.abc import Callable, Sequence
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 import google.genai as genai
+from google.genai import errors as genai_errors
 from google.genai import types
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 from agent_eval_gate.llm.base import (
     ChatMessage,
@@ -16,6 +20,81 @@ from agent_eval_gate.llm.base import (
     TokenUsage,
     ToolCallRequest,
 )
+
+
+class QuotaBudgetExceededError(RuntimeError):
+    """Raised when configured daily/session request budget (RPD) is reached."""
+
+
+def _is_retryable_error(exc: BaseException) -> bool:
+    if isinstance(exc, (TimeoutError, ConnectionError, OSError)):
+        return True
+    if isinstance(exc, genai_errors.APIError):
+        code = getattr(exc, "code", None)
+        return code == 429 or (isinstance(code, int) and code >= 500)
+    return False
+
+
+class GeminiRateLimiter:
+    """Sliding-window RPM/TPM pacer and RPD request-budget guard."""
+
+    def __init__(
+        self,
+        rpm_limit: int = 12,
+        tpm_limit: int = 200_000,
+        rpd_limit: int = 450,
+        clock: Callable[[], float] = time.monotonic,
+        sleeper: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.rpm_limit = rpm_limit
+        self.tpm_limit = tpm_limit
+        self.rpd_limit = rpd_limit
+        self._clock = clock
+        self._sleep = sleeper
+        self._request_times: deque[float] = deque()
+        self._token_events: deque[tuple[float, int]] = deque()
+        self.requests_used = 0
+
+    def _prune(self, now: float) -> None:
+        cutoff = now - 60.0
+        while self._request_times and self._request_times[0] <= cutoff:
+            self._request_times.popleft()
+        while self._token_events and self._token_events[0][0] <= cutoff:
+            self._token_events.popleft()
+
+    def before_request(self, estimated_tokens: int = 500) -> None:
+        """Enforce RPD guard and sleep as needed to stay within RPM/TPM ceilings."""
+        if self.rpd_limit > 0 and self.requests_used >= self.rpd_limit:
+            raise QuotaBudgetExceededError(
+                f"Reached session RPD budget ({self.requests_used}/{self.rpd_limit} requests)."
+            )
+
+        now = self._clock()
+        self._prune(now)
+
+        if self.rpm_limit > 0 and len(self._request_times) >= self.rpm_limit:
+            wait_sec = max(0.05, (self._request_times[0] + 60.05) - now)
+            self._sleep(wait_sec)
+            now = self._clock()
+            self._prune(now)
+
+        if self.tpm_limit > 0 and self._token_events:
+            recent_tokens = sum(tok for _, tok in self._token_events)
+            while self._token_events and (recent_tokens + estimated_tokens) > self.tpm_limit:
+                oldest_ts, oldest_tok = self._token_events[0]
+                wait_sec = max(0.05, (oldest_ts + 60.05) - now)
+                self._sleep(wait_sec)
+                now = self._clock()
+                self._prune(now)
+                recent_tokens = sum(tok for _, tok in self._token_events)
+
+        self._request_times.append(now)
+        self.requests_used += 1
+
+    def record_usage(self, total_tokens: int) -> None:
+        """Record observed token consumption in the 60-second sliding TPM window."""
+        if total_tokens > 0:
+            self._token_events.append((self._clock(), total_tokens))
 
 
 def _google_genai_sdk_version() -> str:
@@ -60,7 +139,15 @@ def _to_gemini_contents(
             if msg.content:
                 parts.append(types.Part.from_text(text=msg.content))
             for tc in msg.tool_calls:
-                parts.append(types.Part.from_function_call(name=tc.name, args=tc.arguments))
+                sig_bytes = (
+                    base64.b64decode(tc.thought_signature) if tc.thought_signature else None
+                )
+                parts.append(
+                    types.Part(
+                        function_call=types.FunctionCall(name=tc.name, args=tc.arguments),
+                        thought_signature=sig_bytes,
+                    )
+                )
             if parts:
                 contents.append(types.Content(role="model", parts=parts))
             continue
@@ -84,7 +171,7 @@ def _to_gemini_contents(
 
 
 class GeminiAdapter:
-    """Optional live LLM adapter backed by Google GenAI."""
+    """Optional live LLM adapter backed by Google GenAI with RPM/TPM/RPD pacing."""
 
     provider_name = "gemini"
 
@@ -93,24 +180,39 @@ class GeminiAdapter:
         api_key: str,
         model: str,
         client: Any | None = None,
+        rate_limiter: GeminiRateLimiter | None = None,
+        rpm_limit: int = 12,
+        tpm_limit: int = 200_000,
+        rpd_limit: int = 450,
     ) -> None:
         if not api_key.strip():
             raise ValueError("GeminiAdapter requires a non-empty api_key.")
         self.requested_model = model
         self.sdk_version = _google_genai_sdk_version()
         self._client = client if client is not None else genai.Client(api_key=api_key)
+        self.rate_limiter = (
+            rate_limiter
+            if rate_limiter is not None
+            else GeminiRateLimiter(
+                rpm_limit=rpm_limit,
+                tpm_limit=tpm_limit,
+                rpd_limit=rpd_limit,
+            )
+        )
 
     @retry(
         reraise=True,
-        stop=stop_after_attempt(3),
-        wait=wait_exponential(multiplier=1.0, min=1.0, max=8.0),
-        retry=retry_if_exception_type((TimeoutError, ConnectionError, OSError)),
+        stop=stop_after_attempt(4),
+        wait=wait_exponential(multiplier=2.0, min=2.0, max=30.0),
+        retry=retry_if_exception(_is_retryable_error),
     )
     def _call_sdk(
         self,
         contents: list[types.Content],
         config: types.GenerateContentConfig,
+        estimated_tokens: int,
     ) -> Any:
+        self.rate_limiter.before_request(estimated_tokens=estimated_tokens)
         return self._client.models.generate_content(
             model=self.requested_model,
             contents=contents,
@@ -138,21 +240,51 @@ class GeminiAdapter:
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         )
 
-        raw_response = self._call_sdk(contents=contents, config=config)
+        char_count = sum(len(m.content) for m in messages)
+        estimated_tokens = max(250, (char_count // 4) + 300)
+        raw_response = self._call_sdk(
+            contents=contents,
+            config=config,
+            estimated_tokens=estimated_tokens,
+        )
         resolved_model = getattr(raw_response, "model_version", None) or self.requested_model
 
         tool_calls: list[ToolCallRequest] = []
-        raw_calls = getattr(raw_response, "function_calls", None) or []
-        for idx, fc in enumerate(raw_calls):
-            args = dict(getattr(fc, "args", None) or {})
-            call_id = getattr(fc, "id", None) or f"gemini_call_{idx}"
-            tool_calls.append(
-                ToolCallRequest(
-                    call_id=str(call_id),
-                    name=str(fc.name),
-                    arguments=args,
+        candidates = getattr(raw_response, "candidates", None) or []
+        candidate_parts = (
+            getattr(getattr(candidates[0], "content", None), "parts", None)
+            if candidates
+            else None
+        )
+        if candidate_parts:
+            for idx, part in enumerate(candidate_parts):
+                fc = getattr(part, "function_call", None)
+                if fc is None:
+                    continue
+                args = dict(getattr(fc, "args", None) or {})
+                call_id = getattr(fc, "id", None) or f"gemini_call_{idx}"
+                raw_sig = getattr(part, "thought_signature", None)
+                sig_b64 = base64.b64encode(raw_sig).decode("ascii") if raw_sig else None
+                tool_calls.append(
+                    ToolCallRequest(
+                        call_id=str(call_id),
+                        name=str(fc.name),
+                        arguments=args,
+                        thought_signature=sig_b64,
+                    )
                 )
-            )
+        else:
+            raw_calls = getattr(raw_response, "function_calls", None) or []
+            for idx, fc in enumerate(raw_calls):
+                args = dict(getattr(fc, "args", None) or {})
+                call_id = getattr(fc, "id", None) or f"gemini_call_{idx}"
+                tool_calls.append(
+                    ToolCallRequest(
+                        call_id=str(call_id),
+                        name=str(fc.name),
+                        arguments=args,
+                    )
+                )
 
         final_text = "" if tool_calls else str(getattr(raw_response, "text", None) or "")
         usage_meta = getattr(raw_response, "usage_metadata", None)
@@ -162,6 +294,7 @@ class GeminiAdapter:
             getattr(usage_meta, "total_token_count", input_tokens + output_tokens)
             or (input_tokens + output_tokens)
         )
+        self.rate_limiter.record_usage(total_tokens or estimated_tokens)
 
         return LLMResponse(
             requested_model=self.requested_model,

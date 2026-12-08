@@ -132,6 +132,9 @@ def build_llm_client(
         base_client: LLMClient = GeminiAdapter(
             api_key=settings.gemini_api_key.get_secret_value(),
             model=settings.gemini_model,
+            rpm_limit=settings.gemini_rpm_limit,
+            tpm_limit=settings.gemini_tpm_limit,
+            rpd_limit=settings.gemini_rpd_limit,
         )
     else:
         base_client = FixtureLLM(prompt_version=settings.agent_prompt_version)

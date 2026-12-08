@@ -18,6 +18,7 @@ class ToolCallRequest(BaseModel):
     call_id: str
     name: str
     arguments: dict[str, Any] = Field(default_factory=dict)
+    thought_signature: str | None = None
 
 
 class ChatMessage(BaseModel):
