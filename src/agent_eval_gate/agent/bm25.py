@@ -49,6 +49,7 @@ def parse_policy_sections(markdown_text: str) -> list[PolicySection]:
     body_lines: list[str] = []
 
     def _flush() -> None:
+        # Whenever we finish reading a section, _flush() combines body lines into a PolicySection.
         if current_id is not None and current_title is not None:
             sections.append(
                 PolicySection(
@@ -60,12 +61,12 @@ def parse_policy_sections(markdown_text: str) -> list[PolicySection]:
 
     for raw_line in markdown_text.splitlines():
         match = _SECTION_HEADING_RE.match(raw_line)
-        if match:
+        if match: #if a heading is found
             _flush()
             current_id = match.group("section_id")
             current_title = match.group("title")
             body_lines = []
-        elif current_id is not None:
+        elif current_id is not None: #if a body is found
             body_lines.append(raw_line)
 
     _flush()

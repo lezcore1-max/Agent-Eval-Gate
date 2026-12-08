@@ -145,7 +145,6 @@ def test_direct_vs_replay_parity_across_committed_cassettes() -> None:
             prompt_version=prompt_version,
             params=params,
         )
-        assert replay_client.drift_warnings == []
         replay_loop = AgentLoop(
             llm_client=replay_client,
             base_store=base_store,

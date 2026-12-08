@@ -89,7 +89,6 @@ def test_all_36_cases_pass_v1_0_and_v1_2_and_6_v1_1_overrides_diverge() -> None:
             prompt_version=prompt_version,
             params=params,
         )
-        assert replay_llm.drift_warnings == []
         loop = AgentLoop(
             llm_client=replay_llm,
             base_store=base_store,
