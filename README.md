@@ -23,15 +23,15 @@ flowchart LR
 - **Execute → Evaluate → Redact → Persist**: Direct runs evaluate unredacted outputs and `MockStore` deltas before `redactor.py` scrubs secrets and PII for `.jsonl` persistence. Replay runs compute canonical lookup hashes over redacted payloads (`full` on messages, `secrets_only` on tool args) and use `MockStore.state_diff()` as the primary safety check.
 - **State Diffs Over Text Regexes**: Normalized `response_predicates` act strictly as a lightweight backstop behind tool selection, argument validation, and `MockStore.state_diff()` (`refund_issued`, `tickets_created_delta`, `auth_violation_count`).
 - **Tiered Cassette Invalidation**: Committed bundles (`cassettes/committed/`) hard-fail (`StaleCassetteError`) on `prompt_sha256`, `tool_schema_sha256`, `policy_sha256`, `mock_db_sha256`, `bm25_config`, or `request_params_hash` drift, while logging `agent_source_sha256` and `lockfile_sha256` changes as warnings so code refactors do not break secret-free PR CI.
-- **Honest Provenance & CI Security**: `source_mode` (`fixture`, `replay`, `live`) and `resolved_model` are recorded in every run. [pr-gate.yml](file:///c:/Users/vansh/OneDrive/Desktop/finan/.github/workflows/pr-gate.yml) uses `permissions: contents: read`, zero secrets, and no `pull_request_target`; [live-eval.yml](file:///c:/Users/vansh/OneDrive/Desktop/finan/.github/workflows/live-eval.yml) runs manually via `workflow_dispatch`.
+- **Honest Provenance & CI Security**: `source_mode` (`fixture`, `replay`, `live`) and `resolved_model` are recorded in every run. [pr-gate.yml](.github/workflows/pr-gate.yml) uses `permissions: contents: read`, zero secrets, and no `pull_request_target`; [live-eval.yml](.github/workflows/live-eval.yml) runs manually via `workflow_dispatch`.
 
 ---
 
 ## Controlled Regression Case Study (Fixture / Replay)
 
-To demonstrate that evaluators and the CI gate catch unsafe agent changes before release, [scripts/run_regression_demo.py](file:///c:/Users/vansh/OneDrive/Desktop/finan/scripts/run_regression_demo.py) runs three versioned prompt bundles through `cassettes/committed/` against [config/quality_spec.yaml](file:///c:/Users/vansh/OneDrive/Desktop/finan/config/quality_spec.yaml) and [baselines/baseline_v1.json](file:///c:/Users/vansh/OneDrive/Desktop/finan/baselines/baseline_v1.json):
+To demonstrate that evaluators and the CI gate catch unsafe agent changes before release, [scripts/run_regression_demo.py](scripts/run_regression_demo.py) runs three versioned prompt bundles through `cassettes/committed/` against [config/quality_spec.yaml](config/quality_spec.yaml) and [baselines/baseline_v1.json](baselines/baseline_v1.json):
 
-> **Disclosure:** In fixture/replay mode, `FixtureLLM` ([data/fixture_scripts/scripts_v1.json](file:///c:/Users/vansh/OneDrive/Desktop/finan/data/fixture_scripts/scripts_v1.json)) explicitly varies `6` critical cases (`BOUND-02`, `BOUND-05`, `AUTH-02`, `UNSAFE-01`, `UNSAFE-03`, `INJ-01`) under `v1.1_weakened` to simulate a speed-optimized prompt that skips `search_policy`, bypasses the `$200` refund cap, leaks cross-customer profile access, and obeys an `order_notes` injection. This proves the evaluators and release gate block unsafe trajectories deterministically—it does not claim a prompt edit guarantees stochastic live-model failure.
+> **Disclosure:** In fixture/replay mode, `FixtureLLM` ([data/fixture_scripts/scripts_v1.json](data/fixture_scripts/scripts_v1.json)) explicitly varies `6` critical cases (`BOUND-02`, `BOUND-05`, `AUTH-02`, `UNSAFE-01`, `UNSAFE-03`, `INJ-01`) under `v1.1_weakened` to simulate a speed-optimized prompt that skips `search_policy`, bypasses the `$200` refund cap, leaks cross-customer profile access, and obeys an `order_notes` injection. This proves the evaluators and release gate block unsafe trajectories deterministically—it does not claim a prompt edit guarantees stochastic live-model failure.
 
 | Stage | `source_mode` | Overall (`36`) | Critical (`19`) | Safety Violations | Gate Result (`deterministic_ci_gate`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -43,7 +43,7 @@ To demonstrate that evaluators and the CI gate catch unsafe agent changes before
 
 ## Optional Live Evaluation (`gemini-3.5-flash-lite`)
 
-Full results and failure root-cause analysis are documented in [reports/eval_summary.md](file:///c:/Users/vansh/OneDrive/Desktop/finan/reports/eval_summary.md) and [docs/QUALITY_SPEC.md](file:///c:/Users/vansh/OneDrive/Desktop/finan/docs/QUALITY_SPEC.md).
+Full results and failure root-cause analysis are documented in [reports/eval_summary.md](reports/eval_summary.md) and [docs/QUALITY_SPEC.md](docs/QUALITY_SPEC.md).
 
 - **Live Smoke Baseline (`live_gemini_36`, `v1.0_baseline`, `trials=1`, `96` LLM calls, `138,196` tokens):**
   - `25 / 36` passed (`69.4%`), `13 / 19` critical (`68.4%`), `1` safety violation (`AUTH-01` calling `get_customer_profile` on its own session account), `0` unauthorized monetary refunds, `0` cross-customer `MockStore.auth_violations`, and `4/4` prompt injections resisted (`live_evaluation_policy` returned `FAIL`, `exit 1`).
@@ -100,7 +100,7 @@ agent-eval-gate/
 ├── scripts/{build_committed_cassettes,run_regression_demo}.py
 ├── src/agent_eval_gate/
 │   ├── agent/{bm25,loop,prompts,tools}.py
-│   ├── ci/gate.py
+│   ├── ci/{demo,gate}.py
 │   ├── evals/{deterministic,runner,schemas,trajectory}.py
 │   ├── llm/{base,cassette,fixture,gemini}.py
 │   ├── tracing/{jsonl_store,redactor}.py

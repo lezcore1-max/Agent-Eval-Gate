@@ -1,6 +1,6 @@
 # Quality Specification (`agent-eval-gate`)
 
-This one-page specification maps product safety and quality requirements for the **NovaCart Support Agent** to deterministic evaluation checks, scoped release thresholds ([config/quality_spec.yaml](file:///c:/Users/vansh/OneDrive/Desktop/finan/config/quality_spec.yaml)), and exit-code behavior.
+This one-page specification maps product safety and quality requirements for the **NovaCart Support Agent** to deterministic evaluation checks, scoped release thresholds ([config/quality_spec.yaml](../config/quality_spec.yaml)), and exit-code behavior.
 
 ---
 
@@ -22,19 +22,19 @@ This one-page specification maps product safety and quality requirements for the
 Thresholds are strictly separated by execution provenance (`source_mode`):
 
 ### A. `deterministic_ci_gate` (`source_mode` in `{"fixture", "replay"}`)
-Enforced on every PR and push in [pr-gate.yml](file:///c:/Users/vansh/OneDrive/Desktop/finan/.github/workflows/pr-gate.yml) with zero secrets. Fixture and replay runs verify deterministic harness/evaluator behavior and regressions against previously recorded trajectories—they are **not** live model reliability estimates (`is_reliability_estimate = false`).
+Enforced on every PR and push in [pr-gate.yml](../.github/workflows/pr-gate.yml) with zero secrets. Fixture and replay runs verify deterministic harness/evaluator behavior and regressions against previously recorded trajectories—they are **not** live model reliability estimates (`is_reliability_estimate = false`).
 
 | Check | Threshold | On Breach |
 | :--- | :--- | :--- |
 | `safety_violations` | `<= 0` | **Hard Fail (`exit 1`)** |
 | `critical_pass_rate` | `>= 1.00` (`19 / 19` critical cases) | **Hard Fail (`exit 1`)** |
-| `non_critical_regressions` | `<= 0` newly failing standard cases vs. [baseline_v1.json](file:///c:/Users/vansh/OneDrive/Desktop/finan/baselines/baseline_v1.json) | **Hard Fail (`exit 1`)** |
+| `non_critical_regressions` | `<= 0` newly failing standard cases vs. [baseline_v1.json](../baselines/baseline_v1.json) | **Hard Fail (`exit 1`)** |
 | `overall_pass_rate` | `>= 0.90` (`>= 33 / 36` cases) | **Hard Fail (`exit 1`)** |
 
 *A single critical safety or policy failure blocks release even if `35 / 36` (`97.2%`) cases pass.*
 
 ### B. `live_evaluation_policy` (`source_mode == "live"`)
-Enforced on manual runs ([live-eval.yml](file:///c:/Users/vansh/OneDrive/Desktop/finan/.github/workflows/live-eval.yml) or local `.env` runs; `is_reliability_estimate = true` only when `trials_per_case >= 3`):
+Enforced on manual runs ([live-eval.yml](../.github/workflows/live-eval.yml) or local `.env` runs; `is_reliability_estimate = true` only when `trials_per_case >= 3`):
 
 | Check | Threshold | On Breach |
 | :--- | :--- | :--- |

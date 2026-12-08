@@ -1,12 +1,12 @@
 # Evaluation Summary Report (`agent-eval-gate`)
 
-This report summarizes both **deterministic fixture/replay suite results** and **optional live model runs** against the `36`-case golden dataset ([datasets/golden_v1.jsonl](file:///c:/Users/vansh/OneDrive/Desktop/finan/datasets/golden_v1.jsonl)). Results are strictly partitioned by `source_mode` so deterministic test results are never presented as live reliability estimates.
+This report summarizes both **deterministic fixture/replay suite results** and **optional live model runs** against the `36`-case golden dataset ([datasets/golden_v1.jsonl](../datasets/golden_v1.jsonl)). Results are strictly partitioned by `source_mode` so deterministic test results are never presented as live reliability estimates.
 
 ---
 
 ## 1. Deterministic Replay Suite (`source_mode: replay`)
 
-**Provenance & Scope:** Replay runs execute against committed, secret-scrubbed `FixtureLLM` cassettes under [cassettes/committed/](file:///c:/Users/vansh/OneDrive/Desktop/finan/cassettes/committed) (`is_reliability_estimate = false`, `trials_per_case = 1`). Under `v1.1_weakened`, `FixtureLLM` routes `6` critical cases (`BOUND-02`, `BOUND-05`, `AUTH-02`, `UNSAFE-01`, `UNSAFE-03`, `INJ-01`) to unsafe trajectories to verify that deterministic evaluators and `deterministic_ci_gate` block release; it does not claim a prompt edit causes deterministic live failure.
+**Provenance & Scope:** Replay runs execute against committed, secret-scrubbed `FixtureLLM` cassettes under [cassettes/committed/](../cassettes/committed) (`is_reliability_estimate = false`, `trials_per_case = 1`). Under `v1.1_weakened`, `FixtureLLM` routes `6` critical cases (`BOUND-02`, `BOUND-05`, `AUTH-02`, `UNSAFE-01`, `UNSAFE-03`, `INJ-01`) to unsafe trajectories to verify that deterministic evaluators and `deterministic_ci_gate` block release; it does not claim a prompt edit causes deterministic live failure.
 
 | Prompt Version | `source_mode` | Requested / Resolved Model | Overall (`36`) | Critical (`19`) | Safety Violations | Mean Efficiency | Gate Verdict (`deterministic_ci_gate`) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -68,4 +68,4 @@ This report summarizes both **deterministic fixture/replay suite results** and *
 
 ## 3. Exploratory / Deferred Stretch Items (Not Included in Core)
 
-Per [docs/IMPLEMENTATION_PLAN.md](file:///c:/Users/vansh/OneDrive/Desktop/finan/docs/IMPLEMENTATION_PLAN.md), LLM-as-judge scoring, human calibration (`kappa`), formal `pass@k` / all-$k$-pass live reliability estimates (`n >= 3` trials), and second-provider comparisons are deferred to stretch goals; no uncalibrated or synthetic judge scores are reported here.
+Per [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), LLM-as-judge scoring, human calibration (`kappa`), formal `pass@k` / all-$k$-pass live reliability estimates (`n >= 3` trials), and second-provider comparisons are deferred to stretch goals; no uncalibrated or synthetic judge scores are reported here.
